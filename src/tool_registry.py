@@ -66,6 +66,7 @@ _DESTRUCTIVE_PREFIXES = ("delete_", "remove_", "bulk_delete_")
 #: change firewall policy, and whose names do not carry a destructive prefix.
 DESTRUCTIVE_TOOLS = frozenset(
     {
+        "apply_ips_suppression",
         # Raw API passthrough: arbitrary requests to the controller.
         "connector_network_delete",
         "connector_network_patch",
@@ -364,7 +365,12 @@ def _make_tool_wrapper(
                     )
 
             refusal = None
-            if not principal.can_use(tier):
+            permitted = principal.can_use(tier)
+            if not permitted and tier == "destructive" and principal.role == "operator":
+                from .tools.ips_suppressions import _admin_signed_request
+
+                permitted = _admin_signed_request(fn, args, kwargs)
+            if not permitted:
                 refusal = PermissionDeniedError(
                     f"Permission denied: {metric_tool_name} needs the '{tier}' tier"
                 )

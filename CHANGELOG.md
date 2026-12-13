@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Preview and independently sign single IPS suppression changes.
+
 - Added read-only IPS suppression inspection for local gateways.
 
 ### Added

@@ -1,6 +1,7 @@
 {
   "activate_protect_relay_output": "write",
   "adopt_device": "write",
+  "apply_ips_suppression": "destructive",
   "arm_protect_external_arm_profile": "destructive",
   "assign_carrier_subscriber_plan": "write",
   "assign_network_to_zone": "destructive",
@@ -302,6 +303,7 @@
   "migrate_device": "destructive",
   "move_device_to_site": "destructive",
   "play_protect_siren": "write",
+  "preview_ips_suppression": "read",
   "query_isp_metrics": "read",
   "reconnect_client": "write",
   "remove_dhcp_reservation": "destructive",
