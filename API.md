@@ -2,6 +2,10 @@
 
 This document provides comprehensive documentation for the Model Context Protocol (MCP) server that exposes UniFi Network Controller functionality. The server enables AI agents and other applications to interact with UniFi network infrastructure in a standardized way.
 
+## IPS signature suppressions
+
+Use `list_ips_suppressions(site_id)` on local controllers with the security or full profile. Returns signature fields and directional tracking scopes. Only an explicit empty alert array counts as empty. Missing or unfamiliar settings raise errors. The whitelist is omitted. Tested with simulated responses only.
+
 ## Table of Contents
 
 - [Overview](#overview)
