@@ -62,3 +62,43 @@ def test_no_raw_suppression_route(route):
     from src.utils.exceptions import ValidationError
     with pytest.raises((ValueError, ValidationError)):
         _validate_connector_params("example", route)
+
+
+async def test_signed_tier_gate(tmp_path, monkeypatch):
+    from src import tool_registry as registry
+    from src.access import local_principal, PermissionDeniedError
+    key = Ed25519PrivateKey.generate()
+    monkeypatch.setattr(ips, "_KEY", tmp_path / "pub")
+    monkeypatch.setattr(ips, "_DELEGATION", tmp_path / "enable")
+    ips._KEY.write_bytes(key.public_key().public_bytes_raw())
+    preview = dict(site="default", expires=int(ips.time.time()) + 120)
+    approval = base64.b64encode(key.sign(ips._canonical(preview))).decode()
+    request = dict(site_id="default", preview=preview, approval=approval, confirm=True)
+    fn = ips.apply_ips_suppression
+    def allowed(**changes):
+        return ips._admin_signed_request(fn, (), {**request, **changes})
+    assert not allowed()
+    ips._DELEGATION.write_bytes(b"signed-only\n")
+    assert allowed()
+    assert not ips._admin_signed_request(Mock(), (), request)
+    assert not allowed(confirm=False)
+    assert not allowed(dry_run=True)
+    assert not allowed(site_id="other")
+    assert not allowed(preview={**preview, "change": {}})
+    assert not allowed(approval="")
+    settings = Mock(api_type=ips.APIType.LOCAL)
+    monkeypatch.setattr(registry, "_audit_logger_for", lambda _: None)
+    wrapped = registry._make_tool_wrapper(fn, settings)
+    for role in ("viewer", "operator"):
+        monkeypatch.setattr(registry, "request_principal", lambda _: local_principal(role))
+        with pytest.raises(PermissionDeniedError):
+            await wrapped(**{**request, "approval": ""})
+        if role == "viewer":
+            with pytest.raises(PermissionDeniedError):
+                await wrapped(**request)
+    if sys.platform == "win32":
+        monkeypatch.setitem(sys.modules, "fcntl", Mock())
+    marker = RuntimeError("entered signed handler")
+    monkeypatch.setattr(ips, "validate_confirmation", Mock(side_effect=marker))
+    with pytest.raises(RuntimeError, match="entered signed handler"):
+        await wrapped(**request)

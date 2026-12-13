@@ -186,3 +186,31 @@ async def apply_ips_suppression(site_id: str, preview: dict[str, Any], settings:
             except Exception:
                 raise APIError("Outcome uncertain. Inspect current rules before any new preview") from None
     return {"verified": True, "receipt": digest}
+
+_DELEGATION = Path("/etc/unifi-ips-signed-delegation")
+
+
+def _admin_signed_request(fn, args, kwargs):
+    """Allow only a pre-authorized request through the tier gate.
+
+    The handler independently verifies the signature, state, expiry and receipt.
+    No positional calls, alternate routes or unsigned dry runs are delegated.
+    """
+    if fn is not apply_ips_suppression or args or kwargs.get("confirm") is not True:
+        return False
+    if kwargs.get("dry_run", False) is not False:
+        return False
+    try:
+        import base64
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+        if _DELEGATION.read_bytes() != b"signed-only\n":
+            return False
+        preview = kwargs["preview"]
+        if preview["site"] != kwargs["site_id"] or not time.time() < preview["expires"] <= time.time() + 300:
+            return False
+        key = Ed25519PublicKey.from_public_bytes(_KEY.read_bytes())
+        key.verify(base64.b64decode(kwargs["approval"], validate=True), _canonical(preview))
+        return True
+    except Exception:
+        return False
