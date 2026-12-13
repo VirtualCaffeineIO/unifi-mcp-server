@@ -61,6 +61,7 @@ from .tools import firewall_zones as firewall_zones_tools
 from .tools import innerspace as innerspace_tools
 from .tools import integration_api as integration_api_tools
 from .tools import inventory_evidence as inventory_evidence_tools
+from .tools import ips_suppressions as ips_tools
 from .tools import mac_tags as mac_tags_tools
 from .tools import matter as matter_tools
 from .tools import mdns_proxy as mdns_proxy_tools
@@ -606,6 +607,7 @@ _LOCAL_TOOL_MODULES = [
     diagnostics_tools,
     dhcp_tools,
     dns_tools,
+    ips_tools,
     events_tools,
     devices_tools,
     ref_tools,
@@ -697,6 +699,7 @@ _PROFILE_MODULES: dict[str, list[Any]] = {
         inventory_evidence_tools,
     ],
     "security": [
+        ips_tools,
         acls_tools,
         content_filtering_tools,
         firewall_tools,

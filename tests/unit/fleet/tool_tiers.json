@@ -242,6 +242,7 @@
   "list_integration_vpn_servers": "read",
   "list_integration_wans": "read",
   "list_integration_wifi_broadcasts": "read",
+  "list_ips_suppressions": "read",
   "list_lags": "read",
   "list_mac_tags": "read",
   "list_matter_nodes": "read",
