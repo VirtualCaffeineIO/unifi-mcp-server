@@ -34,7 +34,14 @@ def _validate_connector_params(console_id: str, path: str) -> tuple[str, str]:
     raw arguments: the console ID comes back stripped and the path without
     its leading slash.
     """
-    return validate_path_segment(console_id, "console_id"), validate_proxy_path(path)
+    clean = validate_proxy_path(path)
+    # Encoded routes and legacy setting documents must never proxy IPS writes.
+    parts = clean.casefold().split("/")
+    if "%" in clean or "\\" in clean or ";" in clean or "ips_suppression" in clean.casefold() or (
+        "setting" in parts and ("rest" in parts or parts[-1] == "setting")
+    ):
+        raise ValueError("Use dedicated tools for security settings")
+    return validate_path_segment(console_id, "console_id"), clean
 
 
 # ---------------------------------------------------------------------------

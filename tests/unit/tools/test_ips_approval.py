@@ -52,3 +52,13 @@ async def test_signed(operation, monkeypatch, tmp_path):
     client.put.assert_awaited_once()
     sent=client.put.await_args.kwargs["json_data"]
     assert sent["alerts"][0]==other and sent["whitelist"]==["keep"]
+
+
+@pytest.mark.parametrize("route", ["api/s/default/set/setting/ips_suppression",
+    "api/s/default/rest/setting/record", "api/s/default/set/setting/IPS_SUPPRESSION",
+    "api/s/default/set/setting/%69ps_suppression"])
+def test_no_raw_suppression_route(route):
+    from src.tools.connector import _validate_connector_params
+    from src.utils.exceptions import ValidationError
+    with pytest.raises((ValueError, ValidationError)):
+        _validate_connector_params("example", route)
