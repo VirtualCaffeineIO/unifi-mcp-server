@@ -4963,3 +4963,11 @@ For issues, questions, or contributions:
 ---
 
 **Last Updated:** 2026-06-20 | **API Version:** v10.3.55
+
+## Approval for IPS changes
+
+For a single local server per controller, mount the raw operator public key read-only at `/etc/unifi-ips-operator.pub` and a persistent private writable directory at `/var/lib/unifi-ips-approval`. Use Linux with local filesystem locking and separate state per controller. Keep the encrypted private key outside the agent and server. Run `python scripts/approve_ips.py init` on an independent trusted workstation with cryptography installed. Only distribute the .pub file.
+
+Call `preview_ips_suppression` with site_id, operation (create, edit, remove), gid and sid. For create and edit supply a full rule with category, optional signature and type all or track. Track requires tracking entries with mode, value and direction. For removal omit rule. Review the controller, site, identity, before and after, scope and expiry. Global scope covers every address. Save the exact returned object outside Git and run `python scripts/approve_ips.py preview.json` on the trusted workstation. Declining leaves state unchanged.
+
+Pass the unchanged preview, site_id, signature as approval and confirm=true to `apply_ips_suppression`. Dry run only echoes the unverified preview. Each signed preview expires after five minutes and is consumed before PUT. Rule lifetime is independent. Never retry an ambiguous write without reading current state. The legacy full-document update lacks atomic comparison against concurrent external edits. Avoid concurrent administration. Mock validation only. No live write was attempted.

@@ -66,6 +66,7 @@ _DESTRUCTIVE_PREFIXES = ("delete_", "remove_", "bulk_delete_")
 #: change firewall policy, and whose names do not carry a destructive prefix.
 DESTRUCTIVE_TOOLS = frozenset(
     {
+        "apply_ips_suppression",
         # Raw API passthrough: arbitrary requests to the controller.
         "connector_network_delete",
         "connector_network_patch",
